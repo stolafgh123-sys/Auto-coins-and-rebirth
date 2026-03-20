@@ -1,0 +1,85 @@
+-- Player object
+local player = {
+    x = 0,
+    y = 0,
+    coinsCollected = 0,
+    rebirthCount = 0
+}
+
+-- List of coins with positions
+local coins = {
+    {x = 5, y = 5},
+    {x = -3, y = 2},
+    {x = 10, y = -4},
+    {x = 0, y = 7}
+}
+
+-- Function to calculate distance between player and coin
+local function distance(px, py, cx, cy)
+    return math.sqrt((px - cx)^2 + (py - cy)^2)
+end
+
+-- Find closest coin to player
+local function getClosestCoin()
+    local closestIndex = nil
+    local shortestDistance = math.huge
+    for i, coin in ipairs(coins) do
+        local dist = distance(player.x, player.y, coin.x, coin.y)
+        if dist < shortestDistance then
+            shortestDistance = dist
+            closestIndex = i
+        end
+    end
+    return closestIndex
+end
+
+-- Teleport player to coin and collect it
+local function collectCoin(index)
+    local coin = coins[index]
+    if coin then
+        player.x = coin.x
+        player.y = coin.y
+        print(string.format("Teleported to coin at (%.2f, %.2f)", coin.x, coin.y))
+        table.remove(coins, index)
+        player.coinsCollected = player.coinsCollected + 1
+    end
+end
+
+-- Perform rebirth: reset coinsCollected and increment rebirthCount
+local function rebirth()
+    print("Performing rebirth...")
+    player.coinsCollected = 0
+    player.rebirthCount = player.rebirthCount + 1
+    -- Optionally reset player position
+    player.x = 0
+    player.y = 0
+    -- Optionally respawn coins
+    coins = {
+        {x = 5, y = 5},
+        {x = -3, y = 2},
+        {x = 10, y = -4},
+        {x = 0, y = 7}
+    }
+end
+
+-- Main loop: auto collect coins and rebirth after collecting all coins
+local function autoCollectAndRebirth(cycles)
+    cycles = cycles or 3 -- number of rebirth cycles to perform
+    for cycle = 1, cycles do
+        print(string.format("Cycle %d started", cycle))
+        while #coins > 0 do
+            local closest = getClosestCoin()
+            if closest then
+                collectCoin(closest)
+            else
+                break
+            end
+        end
+        rebirth()
+        print(string.format("Cycle %d completed. Total rebirths: %d", cycle, player.rebirthCount))
+    end
+    print("Auto collection and rebirth finished.")
+end
+
+-- Run the script
+autoCollectAndRebirth()
